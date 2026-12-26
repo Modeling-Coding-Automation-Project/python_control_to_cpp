@@ -17,6 +17,7 @@ import numpy as np
 from external_libraries.MCAP_python_control.python_control.pid_controller import DiscretePID_Controller
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import NumpyDeploy
 from external_libraries.MCAP_python_control.python_control.control_deploy import ControlDeploy
+from python_control.output_utils import move_generated_files
 
 
 class DiscretePID_ControllerDeploy:
@@ -30,7 +31,7 @@ class DiscretePID_ControllerDeploy:
         pass
 
     @staticmethod
-    def generate_PID_cpp_code(pid: DiscretePID_Controller, file_name=None):
+    def generate_PID_cpp_code(pid: DiscretePID_Controller, file_name=None, output_dir=None):
         """
         Generates C++ code for a Discrete PID Controller based on the provided Python DiscretePID_Controller object.
         Args:
@@ -135,4 +136,5 @@ class DiscretePID_ControllerDeploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names

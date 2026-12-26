@@ -19,6 +19,7 @@ import inspect
 
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import NumpyDeploy
 from external_libraries.MCAP_python_control.python_control.control_deploy import ControlDeploy
+from python_control.output_utils import move_generated_files
 
 
 class StateSpaceDeploy:
@@ -34,7 +35,8 @@ class StateSpaceDeploy:
 
     @staticmethod
     def generate_state_space_cpp_code(
-            state_space: control.StateSpace, file_name=None, number_of_delay=0):
+            state_space: control.StateSpace, file_name=None, number_of_delay=0,
+            output_dir=None):
         """
         Generates C++ code for a discrete state-space system.
         Args:
@@ -184,4 +186,5 @@ class StateSpaceDeploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names

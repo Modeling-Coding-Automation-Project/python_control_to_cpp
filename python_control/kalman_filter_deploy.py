@@ -30,6 +30,7 @@ from external_libraries.MCAP_python_control.python_control.kalman_filter import 
 
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import NumpyDeploy, python_to_cpp_types
 from external_libraries.MCAP_python_control.python_control.control_deploy import ControlDeploy
+from python_control.output_utils import move_generated_files
 from external_libraries.MCAP_python_control.python_control.control_deploy import ExpressionDeploy
 from external_libraries.MCAP_python_control.python_control.control_deploy import FunctionExtractor
 from external_libraries.MCAP_python_control.python_control.control_deploy import IntegerPowerReplacer
@@ -393,7 +394,9 @@ class KalmanFilterDeploy:
     @staticmethod
     def create_cpp_code_file(file_name_without_ext: str,
                              code_suffix_text: str,
-                             code_body_text: str):
+                             code_body_text: str,
+                             output_dir=None):
+        """Wrap C++ code in a header and optionally save it in output_dir."""
         code_text = ""
 
         code_text += "#ifndef __" + file_name_without_ext.upper() + "_HPP__\n"
@@ -409,10 +412,16 @@ class KalmanFilterDeploy:
 
         code_text += "#endif // __" + file_name_without_ext.upper() + "_HPP__\n"
 
-        ControlDeploy.write_to_file(code_text, file_name_without_ext + ".hpp")
+        file_name = file_name_without_ext + ".hpp"
+        if output_dir is not None:
+            os.makedirs(output_dir, exist_ok=True)
+            file_name = os.path.join(output_dir, file_name)
+
+        ControlDeploy.write_to_file(code_text, file_name)
 
     @staticmethod
-    def generate_LKF_cpp_code(lkf, file_name=None, number_of_delay=0):
+    def generate_LKF_cpp_code(
+            lkf, file_name=None, number_of_delay=0, output_dir=None):
         """
         Generates C++ code for a Linear Kalman Filter (LKF) based on the provided LKF object.
         Args:
@@ -474,7 +483,8 @@ class KalmanFilterDeploy:
             "number_of_delay": number_of_delay,
         }
         ss_file_names = eval(
-            f"StateSpaceDeploy.generate_state_space_cpp_code({variable_name}_ss, caller_file_name_without_ext, number_of_delay={number_of_delay})",
+            f"StateSpaceDeploy.generate_state_space_cpp_code({variable_name}_ss, caller_file_name_without_ext, "
+            f"number_of_delay={number_of_delay})",
             globals(), locals_map)
 
         deployed_file_names.append(ss_file_names)
@@ -587,6 +597,7 @@ class KalmanFilterDeploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names
 
     @staticmethod
@@ -628,7 +639,8 @@ class KalmanFilterDeploy:
     @staticmethod
     def generate_EKF_cpp_code(
             ekf: ExtendedKalmanFilter,
-            file_name: str = None, number_of_delay: int = 0):
+            file_name: str = None, number_of_delay: int = 0,
+            output_dir=None):
         """
         Generates C++ header files for deploying an Extended Kalman Filter (EKF) based on the provided Python EKF object.
         This function inspects the EKF object, extracts its parameters, state and measurement equations, and their Jacobians,
@@ -990,11 +1002,13 @@ class KalmanFilterDeploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names
 
     @staticmethod
     def generate_UKF_cpp_code(ukf: UnscentedKalmanFilter,
-                              file_name: str = None, number_of_delay: int = 0):
+                              file_name: str = None, number_of_delay: int = 0,
+                              output_dir=None):
         """
         Generates C++ code for an Unscented Kalman Filter (UKF) based on the provided UKF object.
         Args:
@@ -1225,4 +1239,5 @@ class KalmanFilterDeploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names

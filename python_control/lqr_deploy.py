@@ -23,6 +23,7 @@ import inspect
 
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import NumpyDeploy
 from external_libraries.MCAP_python_control.python_control.control_deploy import ControlDeploy
+from python_control.output_utils import move_generated_files
 
 
 class LQR_METHOD:
@@ -47,7 +48,8 @@ class LQR_Deploy:
 
     @staticmethod
     def generate_LQR_cpp_code(
-            A, B, Q, R, file_name=None, method=LQR_METHOD.ARIMOTO_POTTER):
+            A, B, Q, R, file_name=None, method=LQR_METHOD.ARIMOTO_POTTER,
+            output_dir=None):
         """
         Generates C++ code for an LQR controller using the provided state-space matrices and weighting matrices.
         Args:
@@ -191,6 +193,7 @@ class LQR_Deploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names
 
 
@@ -212,7 +215,7 @@ class LQI_Deploy:
     @staticmethod
     def generate_LQI_cpp_code(
             A, B, C, Q_ex, R_ex, file_name=None,
-            method=LQR_METHOD.ARIMOTO_POTTER, dt=1.0):
+            method=LQR_METHOD.ARIMOTO_POTTER, dt=1.0, output_dir=None):
         """
         Generates C++ code for an LQI controller using the provided state-space matrices and weighting matrices.
         Args:
@@ -377,4 +380,5 @@ class LQI_Deploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names

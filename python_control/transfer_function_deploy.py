@@ -20,6 +20,7 @@ import control
 
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import NumpyDeploy
 from external_libraries.MCAP_python_control.python_control.control_deploy import ControlDeploy
+from python_control.output_utils import move_generated_files
 
 
 class TransferFunctionDeploy(ControlDeploy):
@@ -35,7 +36,8 @@ class TransferFunctionDeploy(ControlDeploy):
 
     @staticmethod
     def generate_transfer_function_cpp_code(
-            transfer_function: control.TransferFunction, file_name=None, number_of_delay=0):
+            transfer_function: control.TransferFunction, file_name=None, number_of_delay=0,
+            output_dir=None):
         """
         Generates C++ code for a discrete transfer function.
         Args:
@@ -145,4 +147,5 @@ class TransferFunctionDeploy(ControlDeploy):
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names
